@@ -87,6 +87,7 @@ footer p{margin:0 0 6px;max-width:80ch}
   .bar{grid-template-columns:1fr auto}.bar .track{grid-column:1/-1;order:3}
 }
 
+[hidden]{display:none !important}
 .top .nav a.on{background:rgba(255,255,255,.16)}
 .list td,.list th{white-space:nowrap}
 .list tr.cur{background:var(--soft)}
@@ -255,8 +256,14 @@ function syncBatch(bid){
     }
   }
   const old = new Map(b.rows.filter(r => r.src === 'inv').map(r => [r.key, r]));
-  const manual = b.rows.filter(r => r.src !== 'inv' && (r.name || r.qty || r.cost || r.price));
-  const invRows = [...agg.values()].map(e => { const o = old.get(e.key); return {id: o ? o.id : uid('r'), src:'inv', key:e.key, name:e.name, qty:String(e.qty), cost:String(Math.round(e.cost/e.qty*100)/100), price: o ? (o.price ?? '') : '', w: o ? (o.w ?? 0.5) : 0.5}; });
+  const aggNames = new Map([...agg.values()].map(e => [norm(e.name), e.key]));
+  const adopted = new Map();
+  const manual = b.rows.filter(r => {
+    if (r.src === 'inv' || !(r.name || r.qty || r.cost || r.price)) return false;
+    const k = aggNames.get(norm(r.name)); if (k && !old.has(k)) { adopted.set(k, r); return false; }  /* an older manual copy of an invoice item: replace it, keep its sale price */
+    return true;
+  });
+  const invRows = [...agg.values()].map(e => { const o = old.get(e.key) || adopted.get(e.key); return {id: o ? o.id : uid('r'), src:'inv', key:e.key, name:e.name, qty:String(e.qty), cost:String(Math.round(e.cost/e.qty*100)/100), price: o ? (o.price ?? '') : '', w: o ? (o.w ?? 0.5) : 0.5}; });
   b.rows = invRows.concat(manual);
   if (!b.rows.length) b.rows = [{id:uid('r'), name:'', qty:'', cost:'', price:'', w:0.5}];
   b.invNos = mine.map(x => x.no);
