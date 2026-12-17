@@ -114,7 +114,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <body>
 <div class="top"><div class="wrap">
   <a class="logo" href="./"><span class="mark">م</span><span>مؤهل مصر<small>فواتير الدفعات</small></span></a>
-  <nav class="nav" aria-label="الصفحات"><a href="./">الحاسبة</a><a href="invoices.html" class="on">الفواتير</a><a href="#all">كل الفواتير</a><a href="#backup">نسخة احتياطية</a></nav>
+  <nav class="nav" aria-label="الصفحات"><a href="./">الحاسبة</a><a href="invoices.html" class="on">الفواتير</a><a href="#all">كل الفواتير</a><a href="#reports">تقارير الدفعات</a><a href="#backup">نسخة احتياطية</a></nav>
 </div></div>
 
 <div class="hero"><div class="wrap">
@@ -188,10 +188,25 @@ button:disabled{opacity:.45;cursor:not-allowed}
     </div>
   </div></section>
 
-  <section id="backup"><div class="wrap">
+  <section id="reports"><div class="wrap">
     <span class="step">3</span>
+    <h2>تقارير الدفعات</h2>
+    <p class="hint">كل مرة تضغط "حفظ التقرير" في الحاسبة، بيتحفظ هنا نسخة من النتيجة بتاريخها وأسعار البيع وقتها. التقرير مش بيتغير لو عدّلت الدفعة بعدين، فتقدر تقارن.</p>
+    <div class="card">
+      <div class="scroll"><table class="list">
+        <thead><tr><th>التاريخ</th><th>الدفعة</th><th>الفواتير</th><th>القطع</th><th>التكلفة</th><th>الإيراد</th><th>رسوم أمازون</th><th>صافي الربح</th><th>الهامش</th><th></th></tr></thead>
+        <tbody id="replist"></tbody>
+      </table></div>
+      <p class="empty" id="norep" hidden>لسه مفيش تقارير محفوظة. افتح الحاسبة واضغط "حفظ التقرير" تحت النتائج.</p>
+      <div id="repview" hidden style="margin-top:16px"></div>
+      <div id="repdel" class="confirm" hidden role="alert"><p id="repdelmsg"></p><div class="row"><button id="repdelyes" class="dangerfill" type="button">نعم، احذفه</button><button id="repdelno" class="ghost" type="button">رجوع</button></div></div>
+    </div>
+  </div></section>
+
+  <section id="backup" class="alt"><div class="wrap">
+    <span class="step">4</span>
     <h2>نسخة احتياطية</h2>
-    <p class="hint">الفواتير والدفعات محفوظة في المتصفح ده بس. نزّل نسخة احتياطية بعد كل فاتورة واحفظها عندك. لما ترفع نسخة على أي جهاز، بتضيف الناقص وبتحدّث الأقدم، ومش بتمسح حاجة.</p>
+    <p class="hint">الفواتير والدفعات والتقارير محفوظة في المتصفح ده بس. نزّل نسخة احتياطية بعد كل فاتورة واحفظها عندك. لما ترفع نسخة على أي جهاز، بتضيف الناقص وبتحدّث الأقدم، ومش بتمسح حاجة.</p>
     <div class="card row" style="margin-top:0">
       <button id="exp" type="button">تنزيل نسخة احتياطية</button>
       <label style="display:flex;align-items:center;gap:8px">رفع نسخة احتياطية<input id="imp" type="file" accept=".json,application/json"></label>
@@ -444,9 +459,44 @@ $('delinv').onclick = () => { const prev = invs.find(x => x.id === origId); if (
 $('delno').onclick = () => { $('delbox').hidden = true; };
 $('delyes').onclick = () => { const prev = invs.find(x => x.id === origId); if (!prev) return; invs = invs.filter(x => x !== prev); write(IK, invs); syncBatch(prev.batch); status('اتحذفت الفاتورة رقم ' + (prev.no || '')); closeEditor(); };
 
+/* saved calculator reports */
+const RK = 'moahal-reports';
+let repDelId = null;
+function renderReports(){
+  const reps = read(RK); const tb = $('replist'); tb.replaceChildren();
+  for (const r of reps) {
+    if (!r || !r.k) continue;
+    const tr = document.createElement('tr');
+    cell(tr, new Date(r.at).toLocaleString('ar-EG',{dateStyle:'medium', timeStyle:'short'})); cell(tr, r.batchName || '—'); cell(tr, (r.invNos||[]).join('، ') || '—');
+    cell(tr, f0.format(r.k.q||0)); cell(tr, money(r.k.cost)); cell(tr, money(r.k.rev)); cell(tr, money(r.k.fees));
+    const nt = cell(tr, money(r.k.net), 'out'); if (r.k.net < 0) nt.classList.add('neg');
+    cell(tr, (Math.round((r.k.mar||0)*1000)/10) + '%');
+    const wrap = document.createElement('span'); wrap.className = 'btns';
+    const bv = document.createElement('button'); bv.type='button'; bv.className='ghost'; bv.textContent='عرض'; bv.onclick = () => showReport(r);
+    const bd = document.createElement('button'); bd.type='button'; bd.className='ghost danger'; bd.textContent='حذف'; bd.onclick = () => { repDelId = r.id; $('repdelmsg').textContent = 'هيتحذف تقرير "' + (r.batchName||'') + '" المحفوظ يوم ' + new Date(r.at).toLocaleDateString('ar-EG') + '. الدفعة والفواتير مش هيتأثروا. متأكد؟'; $('repdel').hidden = false; };
+    wrap.append(bv, bd); cell(tr, wrap); tb.append(tr);
+  }
+  $('norep').hidden = reps.length > 0;
+}
+function showReport(r){
+  const box = $('repview'); box.replaceChildren(); box.hidden = false;
+  const h = document.createElement('h3'); h.textContent = 'تقرير ' + (r.batchName||'') + ' · ' + new Date(r.at).toLocaleString('ar-EG',{dateStyle:'medium', timeStyle:'short'}); box.append(h);
+  const p = document.createElement('p'); p.className = 'hint';
+  p.textContent = 'العائد على رأس المال ' + (Math.round((r.k.roi||0)*1000)/10) + '% · عمولة أمازون ' + r.s.rate + '% · ضريبة على الرسوم ' + r.s.vat + '% · تكاليف أخرى للقطعة ' + (r.s.other||0) + ' ج' + (r.s.promo == 1 ? ' · عرض شحن 16 ج' : '') + (r.k.missing ? ' · ' + r.k.missing + ' منتج كان من غير سعر بيع' : '');
+  box.append(p);
+  const w = document.createElement('div'); w.className = 'scroll'; const t = document.createElement('table'); t.className = 'list';
+  const hr = t.createTHead().insertRow(); for (const x of ['المنتج','الكمية','سعر الجملة','سعر البيع','رسوم أمازون للقطعة','ربح القطعة','سعر التعادل','ربح البند']) { const th = document.createElement('th'); th.textContent = x; hr.append(th); }
+  const tb = t.createTBody();
+  for (const x of r.rows) { const tr = tb.insertRow(); for (const v of [x.name, x.qty, x.cost, x.price || '—', money(x.fees), money(x.net), money(x.be), money(x.tot)]) { const c = tr.insertCell(); c.textContent = (v === undefined || v === null || v === '') ? '—' : String(v); } if (x.tot < 0) tr.className = 'bad'; }
+  w.append(t); box.append(w);
+  box.scrollIntoView({behavior:'smooth', block:'start'});
+}
+$('repdelno').onclick = () => { $('repdel').hidden = true; repDelId = null; };
+$('repdelyes').onclick = () => { write(RK, read(RK).filter(x => x.id !== repDelId)); repDelId = null; $('repdel').hidden = true; $('repview').hidden = true; renderReports(); status('اتحذف التقرير'); };
+
 /* backup */
 $('exp').onclick = () => {
-  const data = {app:'moahal-calc', v:2, at:new Date().toISOString(), invoices:invs, batches:batches()};
+  const data = {app:'moahal-calc', v:3, at:new Date().toISOString(), invoices:invs, batches:batches(), reports:read(RK)};
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(data,null,1)], {type:'application/json'}));
   a.download = 'moahal-backup-' + today() + '.json'; document.body.append(a); a.click(); a.remove(); status('اتنزلت النسخة الاحتياطية');
 };
@@ -458,6 +508,7 @@ $('imp').onchange = async () => {
     const bs = batches();
     for (const b of (Array.isArray(d.batches) ? d.batches : [])) if (b && b.id && Array.isArray(b.rows) && !bs.some(x => x.id === b.id)) { bs.push(b); ab++; }
     write(CK, bs);
+    const rs = read(RK); let ar = 0; for (const r of (Array.isArray(d.reports) ? d.reports : [])) if (r && r.id && r.k && !rs.some(x => x.id === r.id)) { rs.push(r); ar++; } rs.sort((a,b) => String(b.at).localeCompare(String(a.at))); write(RK, rs); renderReports();
     for (const inv of (Array.isArray(d.invoices) ? d.invoices : [])) {
       if (!inv || !inv.id || !Array.isArray(inv.lines)) continue;
       const i = invs.findIndex(x => x.id === inv.id);
@@ -465,7 +516,7 @@ $('imp').onchange = async () => {
       else if (String(inv.savedAt||'') > String(invs[i].savedAt||'')) { touched.add(invs[i].batch); invs[i] = inv; ui++; touched.add(inv.batch); }
     }
     write(IK, invs); for (const b of touched) syncBatch(b); renderList();
-    status('من النسخة الاحتياطية: ' + ai + ' فاتورة جديدة، ' + ui + ' فاتورة اتحدثت، ' + ab + ' دفعة جديدة');
+    status('من النسخة الاحتياطية: ' + ai + ' فاتورة جديدة، ' + ui + ' فاتورة اتحدثت، ' + ab + ' دفعة جديدة، ' + ar + ' تقرير');
   } catch(e){ status('الملف ده مش نسخة احتياطية من الحاسبة'); }
   $('imp').value = '';
 };
@@ -492,8 +543,8 @@ try {
   }
 } catch(e){}
 
-window.addEventListener('storage', e => { if (e.key === IK) { invs = read(IK).filter(x => x && Array.isArray(x.lines)); renderList(); } else if (e.key === CK && draft) fillBatchSelect(draft.batch); });
-renderList();
+window.addEventListener('storage', e => { if (e.key === RK) renderReports(); if (e.key === IK) { invs = read(IK).filter(x => x && Array.isArray(x.lines)); renderList(); } else if (e.key === CK && draft) fillBatchSelect(draft.batch); });
+renderList(); renderReports();
 }
 </script>
 </body>

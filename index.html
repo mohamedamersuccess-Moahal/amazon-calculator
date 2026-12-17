@@ -162,7 +162,10 @@ input[readonly]{background:var(--soft);color:var(--mute)}
     <span class="step">3</span>
     <h2>الربح المتوقع لكل منتج</h2>
     <p class="hint">مرتب من الأعلى ربحا. الأحمر يعني خسارة بالسعر الحالي.</p>
-    <div class="card"><div class="bars" id="bars"></div></div>
+    <div class="card"><div class="bars" id="bars"></div>
+      <div class="row"><button id="saverep" type="button">حفظ التقرير</button><a href="invoices.html#reports" class="ghost" style="display:inline-grid;place-items:center;min-height:46px;padding:0 18px;border:1px solid var(--line);border-radius:10px;text-decoration:none;font-weight:600">التقارير المحفوظة</a></div>
+      <p class="src" id="repmsg"></p>
+    </div>
   </div></section>
 
   <section id="fees" class="alt"><div class="wrap">
@@ -372,6 +375,23 @@ MoahalPaste.mount($('pastebox'), {fields:['name','qty','cost','price'], labels:{
     cur.rows = (replace ? cur.rows.filter(r => r.src === 'inv') : cur.rows.filter(r => r.src === 'inv' || r.name || r.qty || r.cost || r.price)).concat(added);
     renderRows(); queueSave(); status('اتضاف ' + added.length + ' منتج');
   }});
+$('saverep').onclick = () => {
+  const rows = []; let cost=0, rev=0, fees=0, net=0;
+  for (const r of cur.rows) {
+    if (!(r.name || r.qty || r.cost || r.price)) continue;
+    const o = calc(r, cur.s);
+    rows.push({name:r.name||'', qty:r.qty, cost:r.cost, price:r.price, w:r.w, fees:o.fees, net:o.net, mar:o.mar, be:o.be, tot:o.tot});
+    if (isFinite(o.costT)) cost += o.costT; if (isFinite(o.rev)) rev += o.rev; if (isFinite(o.feeT)) fees += o.feeT; if (isFinite(o.tot)) net += o.tot;
+  }
+  if (!rows.length) { $('repmsg').textContent = 'مفيش منتجات في الدفعة دي لسه.'; return; }
+  const missing = rows.filter(r => !(parseFloat(r.price) > 0)).length;
+  const rep = {id:'r'+Date.now().toString(36), at:new Date().toISOString(), batchId:cur.id, batchName:cur.name||'دفعة بدون اسم', batchDate:cur.date||'', invNos:cur.invNos||[], s:{...cur.s},
+    k:{cost, rev, fees, net, mar: rev ? net/rev : 0, roi: cost ? net/cost : 0, q: rows.reduce((a,r) => a + (parseFloat(r.qty)||0), 0), missing}, rows};
+  let all = []; try { all = JSON.parse(localStorage.getItem('moahal-reports') || '[]'); if (!Array.isArray(all)) all = []; } catch(e){}
+  all.unshift(rep);
+  try { localStorage.setItem('moahal-reports', JSON.stringify(all)); } catch(e){ $('repmsg').textContent = 'تعذر حفظ التقرير في المتصفح'; return; }
+  $('repmsg').textContent = 'اتحفظ التقرير ✓ ' + new Date().toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'}) + ' · تلاقيه في صفحة الفواتير تحت "تقارير الدفعات"' + (missing ? '. تنبيه: ' + missing + ' منتج من غير سعر بيع، وربحه مش محسوب' : '');
+};
 $('copy').onclick = async () => {
   const head = ['المنتج','الكمية','سعر الجملة','سعر البيع','رسوم أمازون للقطعة','ربح القطعة','الهامش','سعر التعادل','ربح البند'];
   const lines = [head.join('\t')].concat(cur.rows.map(r => { const o = calc(r, cur.s); return [r.name, r.qty, r.cost, r.price, money(o.fees), money(o.net), pct(o.mar), money(o.be), money(o.tot)].join('\t'); }));
