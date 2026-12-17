@@ -86,18 +86,23 @@ footer p{margin:0 0 6px;max-width:80ch}
   .stack td.del::before{content:none}
   .bar{grid-template-columns:1fr auto}.bar .track{grid-column:1/-1;order:3}
 }
+.list td,.list th{white-space:nowrap}
+.list tr.bad td{color:var(--coral)}
+.warn{color:#9a6700;font-weight:600;margin:8px 0}
+input[readonly]{background:var(--soft);color:var(--mute)}
+.src{margin:12px 0 0;font-size:14px;color:var(--mute)}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 <div class="top"><div class="wrap">
   <a class="logo" href="#calc"><span class="mark">م</span><span>مؤهل مصر<small>حاسبة أرباح أمازون</small></span></a>
-  <nav class="nav" aria-label="أقسام الصفحة"><a href="invoices.html">الفواتير</a><a href="#batch">الدفعة</a><a href="#invoice">الفاتورة</a><a href="#results">النتائج</a><a href="#fees">الرسوم</a></nav>
+  <nav class="nav" aria-label="أقسام الصفحة"><a href="invoices.html">الفواتير</a><a href="#batch">الدفعة</a><a href="#invoice">المنتجات</a><a href="#results">النتائج</a><a href="#fees">الرسوم</a></nav>
 </div></div>
 
 <div class="hero" id="calc"><div class="wrap">
   <h1>كم تربح الدفعة على أمازون؟</h1>
-  <p class="sub">اكتب بنود الفاتورة وسعر البيع اللي تقترحه، والصفحة تحسب عمولة أمازون والشحن والضريبة وصافي ربحك فورا.</p>
+  <p class="sub">اكتب منتجات الدفعة وسعر البيع اللي تقترحه، والصفحة تحسب عمولة أمازون والشحن والضريبة وصافي ربحك فورا.</p>
   <div class="kpis">
     <div class="kpi main" id="k-net-box"><b id="k-net">0</b><span>صافي الربح المتوقع (جنيه)</span></div>
     <div class="kpi"><b id="k-cost">0</b><span>تكلفة الفاتورة</span></div>
@@ -117,7 +122,7 @@ footer p{margin:0 0 6px;max-width:80ch}
     <div class="card fields">
       <label>الدفعة<select id="pick"></select></label>
       <label>اسم الدفعة<input id="bname" placeholder="مثلا: دفعة الشتاء 2027"></label>
-      <label>تاريخ الفاتورة<input id="bdate" type="date"></label>
+      <label>تاريخ الدفعة<input id="bdate" type="date"></label>
       <label>&nbsp;<span class="btns"><button id="newb" class="ghost" type="button">دفعة جديدة</button><button id="delb" class="ghost danger" type="button">حذف الدفعة</button></span></label>
     </div>
     <div id="delbox" class="confirm" hidden role="alert">
@@ -128,7 +133,7 @@ footer p{margin:0 0 6px;max-width:80ch}
 
   <section id="invoice" class="alt"><div class="wrap">
     <span class="step">2</span>
-    <h2>بنود الفاتورة</h2>
+    <h2>منتجات الدفعة</h2>
     <p class="hint">لكل منتج: الكمية، سعر الجملة للقطعة، وسعر البيع المقترح على أمازون. الوزن يحدد رسوم الشحن. الربح يتحسب وأنت تكتب.</p>
     <div class="card">
       <div class="scroll">
@@ -140,15 +145,14 @@ footer p{margin:0 0 6px;max-width:80ch}
           <tbody id="rows"></tbody>
         </table>
       </div>
+      <p class="src" id="srcline"></p>
       <div class="row">
         <button id="add" type="button">إضافة منتج</button>
         <button id="copy" class="ghost" type="button">نسخ الجدول لإكسل</button>
       </div>
       <details>
-        <summary>لصق الفاتورة من إكسل</summary>
-        <p class="hint">انسخ من إكسل أعمدة بالترتيب: اسم المنتج، الكمية، سعر الجملة، (وسعر البيع إن وجد)، ثم الصق هنا.</p>
-        <textarea id="paste" placeholder="أوفرول بولار	50	250	599"></textarea>
-        <div class="row"><button id="doPaste" type="button">إضافة البنود الملصقة</button></div>
+        <summary>لصق المنتجات من إكسل</summary>
+        <div id="pastebox"></div>
       </details>
     </div>
   </div></section>
@@ -169,7 +173,7 @@ footer p{margin:0 0 6px;max-width:80ch}
       <label>الحد الأدنى للعمولة (جنيه)<input id="s-min" type="number" step="0.5" inputmode="decimal"></label>
       <label>ضريبة القيمة المضافة على الرسوم (%)<input id="s-vat" type="number" step="0.1" inputmode="decimal"></label>
       <label>تكاليف أخرى لكل قطعة (شحن للمخزن، تغليف)<input id="s-other" type="number" step="0.5" inputmode="decimal"></label>
-      <label>عرض شحن الملابس 16 جنيه للقطعة<select id="s-promo"><option value="0">لا (بعد 31 ديسمبر 2026)</option><option value="1">نعم (حتى 31 ديسمبر 2026)</option></select></label>
+      <label>البيع هيبدأ قبل 31 ديسمبر 2026؟ (عرض شحن الملابس 16 جنيه للقطعة)<select id="s-promo"><option value="0">لا، البيع بعد 31 ديسمبر</option><option value="1">أيوه، قبل 31 ديسمبر</option></select></label>
       <label>هل أنتم مسجلين ضريبة قيمة مضافة؟<select id="s-vreg"><option value="0">لا</option><option value="1">نعم، اخصم 14% من سعر البيع</option></select></label>
     </div>
   </div></section>
@@ -180,6 +184,7 @@ footer p{margin:0 0 6px;max-width:80ch}
   <p>الأرقام تقديرية، وكشف حساب أمازون الفعلي هو المرجع.</p>
 </div></footer>
 
+<script src="paste.js"></script>
 <script>
 {
 const TIERS = [[0.25,19.5,24.5],[0.5,20.5,25.5],[1,21,26],[1.5,22,27],[2,22.5,27.5],[3,23.5,28.5]];
@@ -241,7 +246,16 @@ function renderRows(){
   for (const tr of $('rows').rows) {
     const r = cur.rows.find(x => x.id === tr.dataset.id);
     for (const el of tr.querySelectorAll('[data-k]')) el.value = r[el.dataset.k] ?? '';
+    if (r.src === 'inv') {
+      for (const k of ['name','qty','cost']) { const el = tr.querySelector('[data-k='+k+']'); el.readOnly = true; el.title = 'من الفواتير: عدّلها من صفحة الفواتير'; }
+      const d = tr.querySelector('[data-del]'); if (d) d.hidden = true;
+    }
   }
+  const src = $('srcline'); const fromInv = cur.rows.filter(r => r.src === 'inv');
+  const missing = cur.rows.filter(r => (r.name || r.qty) && !(parseFloat(r.price) > 0)).length;
+  src.replaceChildren();
+  if (fromInv.length) { src.append('المنتجات دي من الفواتير' + (cur.invNos && cur.invNos.length ? ' رقم ' + cur.invNos.join('، ') : '') + '. الكمية وسعر الجملة بيتعدلوا من '); const a = document.createElement('a'); a.href = 'invoices.html'; a.textContent = 'صفحة الفواتير'; src.append(a, '. '); }
+  if (missing) src.append(missing + ' منتج لسه من غير سعر بيع.');
   update();
 }
 
@@ -349,13 +363,13 @@ $('delyes').onclick = async () => {
   } else status('حُذفت الدفعة');
   if (dirty.size) queueSave();
 };
-$('doPaste').onclick = () => {
-  const lines = $('paste').value.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-  const added = lines.map(l => { const c = l.split(/\t|,|؛|;/).map(x => x.trim()); return {id:uid(), name:c[0]||'', qty:c[1]||'', cost:c[2]||'', price:c[3]||'', w:0.5}; });
-  if (!added.length) return;
-  cur.rows = cur.rows.filter(r => r.name || r.qty || r.cost || r.price).concat(added);
-  $('paste').value = ''; renderRows(); queueSave(); status('أُضيف ' + added.length + ' بند');
-};
+MoahalPaste.mount($('pastebox'), {fields:['name','qty','cost','price'], labels:{name:'المنتج', qty:'الكمية', cost:'سعر الجملة', price:'سعر البيع'}, placeholder:'أوفرول بولار\t50\t250\t599',
+  hint:'انسخ من إكسل أعمدة المنتج والكمية وسعر الجملة (وسعر البيع لو موجود)، والصقها هنا واضغط معاينة. لو المنتجات جاية من فاتورة، الأفضل تسجلها في صفحة الفواتير.',
+  onAdd:(items, replace) => {
+    const added = items.map(it => ({id:uid(), name:it.name||'', qty:String(it.qty), cost:String(it.cost), price:isFinite(it.price) ? String(it.price) : '', w:0.5}));
+    cur.rows = (replace ? cur.rows.filter(r => r.src === 'inv') : cur.rows.filter(r => r.src === 'inv' || r.name || r.qty || r.cost || r.price)).concat(added);
+    renderRows(); queueSave(); status('اتضاف ' + added.length + ' منتج');
+  }});
 $('copy').onclick = async () => {
   const head = ['المنتج','الكمية','سعر الجملة','سعر البيع','رسوم أمازون للقطعة','ربح القطعة','الهامش','سعر التعادل','ربح البند'];
   const lines = [head.join('\t')].concat(cur.rows.map(r => { const o = calc(r, cur.s); return [r.name, r.qty, r.cost, r.price, money(o.fees), money(o.net), pct(o.mar), money(o.be), money(o.tot)].join('\t'); }));
@@ -364,7 +378,7 @@ $('copy').onclick = async () => {
 
 /* start: local copy first, then the account */
 try { const s = JSON.parse(localStorage.getItem('moahal-calc') || 'null'); if (Array.isArray(s) && s.length) batches = s.filter(b => b && Array.isArray(b.rows) && !gone.includes(b.id)); } catch(e){}
-if (!batches.length) batches = [newBatch(START.map(nm => ({id:uid(), name:nm, qty:'', cost:'', price:'', w:0.5})))];
+if (!batches.length) batches = [newBatch()];
 /* import a batch from a private link (#import=...); the data stays in the link and this browser only */
 try {
   const m = location.hash.match(/^#import=([A-Za-z0-9_-]+)$/);
@@ -385,6 +399,7 @@ try {
     history.replaceState(null, '', location.pathname + location.search);
   }
 } catch(e){}
+{ const mb = location.hash.match(/^#b=([A-Za-z0-9_-]+)$/); if (mb) { const b = batches.find(x => x.id === mb[1]); if (b) batches = [b].concat(batches.filter(x => x !== b)); history.replaceState(null, '', location.pathname); } }
 loadBatch(batches[0]);
 /* another tab (like the invoices page) changed the saved batches: reload them so nothing is overwritten */
 window.addEventListener('storage', e => {
