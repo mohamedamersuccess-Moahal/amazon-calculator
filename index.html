@@ -507,7 +507,7 @@ document.addEventListener('click', e => { const g = e.target.closest('[data-go]'
 function updSteps(){
   const ni = cur ? invsOf(cur.id).length : 0, t = cur ? totals(cur) : {items:0, missing:0, any:false, net:0};
   $('st1').textContent = ni ? ni + ' فاتورة' : 'لسه مفيش';
-  $('st2').textContent = !t.items ? 'لسه مفيش منتجات' : (t.missing ? t.missing + ' من ' + t.items + ' من غير سعر' : t.items + ' منتج متسعّر');
+  $('st2').textContent = !t.items ? 'لسه مفيش منتجات' : (t.missing ? (t.missing === t.items ? 'اكتب سعر البيع' : t.missing + ' منتج من غير سعر') : t.items + ' منتج متسعّر');
   $('st3').textContent = t.any ? 'صافي ' + money(t.net) + ' ج' : '—';
   const [b1, b2] = document.querySelectorAll('.steps [data-step]');
   b1.classList.toggle('done', ni > 0); b2.classList.toggle('done', t.items > 0 && !t.missing);
@@ -542,7 +542,7 @@ function renderList(){
     tb.append(tr);
   }
   $('listcard').querySelector('table').hidden = !shown.length;
-  $('noinv').hidden = !!shown.length;
+  $('noinv').hidden = !!shown.length || !!draft;
   $('newinv').disabled = !cur;
   const o = orphans(), box = $('orphans'); box.replaceChildren(); box.hidden = !o.length || !cur;
   if (o.length && cur) {
