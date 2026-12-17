@@ -263,7 +263,12 @@ function syncBatch(bid){
     const k = aggNames.get(norm(r.name)); if (k) { if (!adopted.has(k)) adopted.set(k, r); return false; }  /* an older manual copy of an invoice item: replace it, keep its sale price */
     return true;
   });
-  const invRows = [...agg.values()].map(e => { const o = old.get(e.key), m = adopted.get(e.key); const price = (o && o.price) || (m && m.price) || ''; const w = (o && o.w) || (m && m.w) || 0.5; return {id: o ? o.id : (m ? m.id : uid('r')), src:'inv', key:e.key, name:e.name, qty:String(e.qty), cost:String(Math.round(e.cost/e.qty*100)/100), price, w}; });
+  const used = new Set([...agg.keys()].filter(k => old.has(k)));
+  const spare = () => [...old.values()].filter(r => !used.has(r.key));
+  const codeOf = k => k.startsWith('c:') ? k.slice(2) : '';
+  const invRows = [...agg.values()].map(e => { let o = old.get(e.key);
+    if (!o) { o = spare().find(r => (codeOf(r.key) && codeOf(r.key) === codeOf(e.key)) || norm(r.name) === norm(e.name)); if (o) used.add(o.key); }  /* code or name was fixed on the invoice: keep the sale price */
+    const m = adopted.get(e.key); const price = (o && o.price) || (m && m.price) || ''; const w = (o && o.w) || (m && m.w) || 0.5; return {id: o ? o.id : (m ? m.id : uid('r')), src:'inv', key:e.key, name:e.name, qty:String(e.qty), cost:String(Math.round(e.cost/e.qty*100)/100), price, w}; });
   b.rows = invRows.concat(manual);
   if (!b.rows.length) b.rows = [{id:uid('r'), name:'', qty:'', cost:'', price:'', w:0.5}];
   b.invNos = mine.map(x => x.no);
@@ -312,6 +317,7 @@ function fillBatchSelect(sel){
   for (const b of batches()) s.append(new Option((b.name || 'دفعة بدون اسم') + ' (' + (b.date || '') + ')', b.id));
   s.append(new Option('+ دفعة جديدة', '__new'));
   s.value = [...s.options].some(o => o.value === sel) ? sel : '';
+  if (draft && draft.batch && draft.batch !== '__new' && s.value !== draft.batch) draft.batch = '';  /* the batch was deleted in the calculator */
   $('newbatchbox').hidden = s.value !== '__new';
 }
 function openInv(inv){
@@ -329,7 +335,7 @@ function openInv(inv){
   $('edit').scrollIntoView({behavior:'smooth', block:'start'});
 }
 function updOpenCalc(){ const saved = origId && invs.find(x => x.id === origId); $('opencalc').hidden = !(saved && saved.batch); if (saved && saved.batch) $('opencalc').href = './#b=' + saved.batch; }
-function setDirty(v){ dirty = v; $('unsaved').hidden = !v; $('save').disabled = !v; $('cancel').disabled = !v; if (v) $('saved').hidden = true; }
+function setDirty(v){ dirty = v; $('unsaved').hidden = !v; $('save').disabled = !v; $('cancel').disabled = !v && !!origId; if (v) $('saved').hidden = true; }
 const bind = (id, k) => $(id).addEventListener('input', () => { draft[k] = $(id).value; setDirty(true); updSum(); });
 bind('f-no','no'); bind('f-sup','supplier'); bind('f-date','date'); bind('f-disc','disc'); bind('f-paper','paper');
 $('f-dtype').onchange = () => { draft.dtype = $('f-dtype').value; setDirty(true); renderLines(); };
@@ -382,7 +388,7 @@ function validate(){
   if (!String(draft.no||'').trim()) errs.push('اكتب رقم الفاتورة');
   if (!String(draft.supplier||'').trim()) errs.push('اكتب اسم المورد');
   if (!draft.date) errs.push('اختار تاريخ الفاتورة');
-  if (!draft.batch) errs.push('اختار الدفعة اللي الفاتورة دي تبعها');
+  if (!draft.batch || (draft.batch !== '__new' && !batches().some(b => b.id === draft.batch))) errs.push('اختار الدفعة اللي الفاتورة دي تبعها');
   if (draft.batch === '__new' && !$('f-newbatch').value.trim()) errs.push('اكتب اسم الدفعة الجديدة');
   const lines = draft.lines.filter(l => l.code || l.name || l.qty || l.price);
   if (!lines.length) errs.push('ضيف صنف واحد على الأقل');
@@ -392,7 +398,7 @@ function validate(){
     if (!(Number.isInteger(q) && q >= 1)) errs.push(lab + ': الكمية لازم تبقى عدد قطع صحيح');
     if (!(p > 0)) errs.push(lab + ': سعر الوحدة ناقص');
   });
-  const dv = n(draft.disc) || 0; if (dv < 0 || (draft.dtype !== 'egp' && dv >= 100)) errs.push('الخصم مش منطقي');
+  const dv = n(draft.disc) || 0; if (dv < 0 || (draft.dtype !== 'egp' && dv >= 100) || (draft.dtype === 'egp' && dv >= tot(draft).g && dv > 0)) errs.push('الخصم مش منطقي: لازم يبقى أقل من إجمالي الفاتورة');
   const no = String(draft.no||'').trim(), sup = norm(draft.supplier);
   const dup = invs.find(x => x.id !== origId && String(x.no).trim() === no && norm(x.supplier) === sup);
   if (no && dup) errs.push('الفاتورة رقم ' + no + ' من نفس المورد متسجلة قبل كده. افتحها من القائمة وعدّل فيها');
@@ -426,6 +432,7 @@ function doSave(force){
 $('save').onclick = () => doSave(false);
 $('saveanyway').onclick = () => doSave(true);
 $('cancel').onclick = () => { const prev = invs.find(x => x.id === origId); if (prev) openInv(prev); else closeEditor(); };
+$('cancel').textContent = 'إلغاء التعديلات';
 function closeEditor(){ draft = null; origId = null; setDirty(false); $('edit').hidden = true; renderList(); }
 function guard(fn){ if (draft && dirty) { pendingLeave = fn; $('leavebox').hidden = false; $('leavebox').scrollIntoView({behavior:'smooth', block:'center'}); return; } fn(); }
 $('lvsave').onclick = () => { $('leavebox').hidden = true; if (doSave(false) && pendingLeave) { const f = pendingLeave; pendingLeave = null; f(); } };

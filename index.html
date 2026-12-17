@@ -106,7 +106,7 @@ input[readonly]{background:var(--soft);color:var(--mute)}
   <p class="sub">اكتب منتجات الدفعة وسعر البيع اللي تقترحه، والصفحة تحسب عمولة أمازون والشحن والضريبة وصافي ربحك فورا.</p>
   <div class="kpis">
     <div class="kpi main" id="k-net-box"><b id="k-net">0</b><span>صافي الربح المتوقع (جنيه)</span></div>
-    <div class="kpi"><b id="k-cost">0</b><span>تكلفة الفاتورة</span></div>
+    <div class="kpi"><b id="k-cost">0</b><span>تكلفة الدفعة</span></div>
     <div class="kpi"><b id="k-rev">0</b><span>الإيراد المتوقع</span></div>
     <div class="kpi"><b id="k-fees">0</b><span>رسوم أمازون مع الضريبة</span></div>
     <div class="kpi"><b id="k-mar">0%</b><span>هامش الربح من البيع</span></div>
@@ -343,7 +343,8 @@ $('bdate').addEventListener('input', () => { cur.date = $('bdate').value; fillPi
 $('pick').addEventListener('change', () => { const b = batches.find(x => x.id === $('pick').value); if (b) loadBatch(b); });
 $('newb').onclick = () => { const prev = cur; const b = newBatch(); batches.unshift(b); loadBatch(b); queueSave(); status('اتعملت دفعة جديدة فاضية. الدفعة اللي قبلها' + (prev && prev.name ? ' "' + prev.name + '"' : '') + ' محفوظة، اختارها من قائمة "الدفعة"'); };
 $('delb').onclick = () => {
-  $('delmsg').textContent = 'سيتم حذف "' + (cur.name || 'دفعة بدون اسم') + '" (' + (cur.date||'') + ') بكل بنودها نهائيا. متأكد؟';
+  let linked = []; try { linked = (JSON.parse(localStorage.getItem('moahal-invoices') || '[]') || []).filter(x => x && x.batch === cur.id).map(x => x.no || 'بدون رقم'); } catch(e){}
+  $('delmsg').textContent = 'سيتم حذف "' + (cur.name || 'دفعة بدون اسم') + '" (' + (cur.date||'') + ') بكل بنودها نهائيا.' + (linked.length ? ' الفواتير رقم ' + linked.join('، ') + ' مربوطة بالدفعة دي، وهتفضل محفوظة في صفحة الفواتير من غير دفعة لحد ما تختار لها دفعة تانية.' : '') + ' متأكد؟';
   $('delbox').hidden = false; $('delno').focus();
 };
 $('delno').onclick = () => { $('delbox').hidden = true; $('delb').focus(); };
