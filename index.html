@@ -92,7 +92,7 @@ footer p{margin:0 0 6px;max-width:80ch}
 <body>
 <div class="top"><div class="wrap">
   <a class="logo" href="#calc"><span class="mark">م</span><span>مؤهل مصر<small>حاسبة أرباح أمازون</small></span></a>
-  <nav class="nav" aria-label="أقسام الصفحة"><a href="#batch">الدفعة</a><a href="#invoice">الفاتورة</a><a href="#results">النتائج</a><a href="#fees">الرسوم</a></nav>
+  <nav class="nav" aria-label="أقسام الصفحة"><a href="invoices.html">الفواتير</a><a href="#batch">الدفعة</a><a href="#invoice">الفاتورة</a><a href="#results">النتائج</a><a href="#fees">الرسوم</a></nav>
 </div></div>
 
 <div class="hero" id="calc"><div class="wrap">
@@ -113,7 +113,7 @@ footer p{margin:0 0 6px;max-width:80ch}
   <section id="batch"><div class="wrap">
     <span class="step">1</span>
     <h2>بيانات الدفعة</h2>
-    <p class="hint">كل دفعة تنحفظ لوحدها. اختر دفعة قديمة أو افتح دفعة جديدة.</p>
+    <p class="hint">كل دفعة تنحفظ لوحدها، و"دفعة جديدة" ما بتمسحش القديمة: الدفعات القديمة كلها في قائمة "الدفعة". تقدر كمان تبني دفعة من <a href="invoices.html">صفحة الفواتير</a>.</p>
     <div class="card fields">
       <label>الدفعة<select id="pick"></select></label>
       <label>اسم الدفعة<input id="bname" placeholder="مثلا: دفعة الشتاء 2027"></label>
@@ -326,7 +326,7 @@ for (const k in DEF) { const el = $('s-'+k); el.addEventListener('input', () => 
 $('bname').addEventListener('input', () => { cur.name = $('bname').value; fillPicker(); queueSave(); });
 $('bdate').addEventListener('input', () => { cur.date = $('bdate').value; fillPicker(); queueSave(); });
 $('pick').addEventListener('change', () => { const b = batches.find(x => x.id === $('pick').value); if (b) loadBatch(b); });
-$('newb').onclick = () => { const b = newBatch(); batches.unshift(b); loadBatch(b); queueSave(); };
+$('newb').onclick = () => { const prev = cur; const b = newBatch(); batches.unshift(b); loadBatch(b); queueSave(); status('اتعملت دفعة جديدة فاضية. الدفعة اللي قبلها' + (prev && prev.name ? ' "' + prev.name + '"' : '') + ' محفوظة، اختارها من قائمة "الدفعة"'); };
 $('delb').onclick = () => {
   $('delmsg').textContent = 'سيتم حذف "' + (cur.name || 'دفعة بدون اسم') + '" (' + (cur.date||'') + ') بكل بنودها نهائيا. متأكد؟';
   $('delbox').hidden = false; $('delno').focus();
