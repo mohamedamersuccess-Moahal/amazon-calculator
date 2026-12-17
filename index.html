@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>حاسبة أرباح الدفعة على أمازون مصر</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Inter+Tight:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1a17);--soft:light-dark(#f3f8f5,#10231e);--ink:light-dark(#10211d,#e9f2ee);--mute:light-dark(#5b6d68,#9fb3ad);--g:#00463c;--g2:#0a5c4f;--lime:#e6f5c8;--coral:#ff6f59;--line:light-dark(#dfe7e4,#23392f);--ok:light-dark(#0a7a52,#6fd3a5);--card:light-dark(#fff,#0f211c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip}
+.scroll{overflow-x:auto}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+a{color:inherit}
+/* top bar */
+.top{position:sticky;top:0;z-index:5;background:var(--g);color:#fff;border-bottom:1px solid rgba(255,255,255,.12)}
+.top .wrap{display:flex;align-items:center;gap:20px;min-height:64px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;text-decoration:none}
+.mark{width:34px;height:34px;border-radius:9px;background:var(--lime);color:var(--g);display:grid;place-items:center;font:700 18px "Inter Tight",sans-serif}
+.logo small{display:block;font-weight:400;font-size:12px;color:var(--lime)}
+.nav{display:flex;gap:4px;margin-inline-start:auto;flex-wrap:wrap}
+.nav a{text-decoration:none;padding:8px 12px;border-radius:8px;font-size:15px;color:#fff}
+.nav a:hover{background:rgba(255,255,255,.1)}
+@media(max-width:700px){.nav{display:none}}
+/* hero */
+.hero{background:var(--g);color:#fff;padding:34px 0 40px}
+.hero h1{font:700 clamp(30px,5vw,48px)/1.1 "IBM Plex Sans Arabic",sans-serif;margin:0 0 10px}
+.hero p.sub{margin:0;color:var(--lime);font-size:17px;max-width:62ch}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-top:26px}
+.kpi{background:var(--g2);border-radius:12px;padding:16px}
+.kpi b{display:block;font:700 clamp(24px,3.4vw,34px)/1.1 "Inter Tight",sans-serif;font-variant-numeric:tabular-nums;color:#fff}
+.kpi span{font-size:13px;color:var(--lime)}
+.kpi.main{background:var(--lime)}.kpi.main b{color:var(--g)}.kpi.main span{color:var(--g)}
+.kpi.bad.main{background:var(--coral)}.kpi.bad.main b,.kpi.bad.main span{color:#fff}
+.status{font-size:13px;color:var(--lime);margin-top:12px;min-height:1.4em}
+/* sections */
+section{padding:40px 0;border-bottom:1px solid var(--line)}
+section.alt{background:var(--soft)}
+.step{display:inline-block;font:700 13px "Inter Tight",sans-serif;background:var(--g);color:#fff;border-radius:20px;padding:2px 12px;margin-bottom:8px}
+h2{font-size:clamp(22px,3vw,28px);line-height:1.2;margin:0 0 6px}
+.hint{color:var(--mute);font-size:15px;margin:0 0 18px;max-width:70ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+label{display:grid;gap:6px;font-size:14px;font-weight:600}
+input,select,button,textarea{font:inherit;font-size:16px}
+input,select,textarea{border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:var(--bg);color:var(--ink);min-height:46px;font-weight:400}
+button{min-height:46px;border-radius:10px;border:0;padding:0 18px;cursor:pointer;background:var(--g);color:#fff;font-weight:600}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+button.danger{color:var(--coral);border-color:var(--coral)}
+button.dangerfill{background:var(--coral);color:#fff}
+.confirm{margin-top:14px;border:2px solid var(--coral);border-radius:14px;padding:16px 20px;background:var(--card)}
+.confirm p{margin:0;font-weight:600}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{font-size:13px;color:var(--mute);font-weight:600;text-align:start;padding:10px 6px;border-bottom:2px solid var(--line);white-space:nowrap}
+td{padding:6px;border-bottom:1px solid var(--line);vertical-align:middle}
+td input,td select{width:100%;min-width:80px}
+td.name input{min-width:180px}
+td.out{white-space:nowrap;font-weight:600}
+.neg{color:var(--coral)}.pos{color:var(--ok)}
+td .x{background:transparent;color:var(--mute);border:1px solid var(--line);padding:0 12px}
+textarea{width:100%;min-height:110px}
+details{margin-top:16px;border:1px dashed var(--line);border-radius:12px;padding:12px 16px}
+summary{cursor:pointer;font-weight:600}
+.bars{display:grid;gap:12px}
+.bar{display:grid;grid-template-columns:minmax(0,34%) minmax(0,1fr) auto;gap:12px;align-items:center;font-size:15px}
+.track{height:16px;background:var(--soft);border-radius:8px;position:relative;overflow:hidden}
+section.alt .track{background:var(--bg)}
+.fill{position:absolute;inset-block:0;inset-inline-start:0;border-radius:8px;background:var(--g)}
+.fill.neg{background:var(--coral)}
+footer{background:var(--g);color:var(--lime);font-size:14px;padding:26px 0}
+footer p{margin:0 0 6px;max-width:80ch}
+@media(max-width:700px){
+  .stack thead{display:none}
+  .stack tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;padding:14px 0;border-bottom:1px solid var(--line)}
+  .stack td{border:0;padding:0;display:grid;gap:2px}
+  .stack td::before{content:attr(data-l);font-size:12px;color:var(--mute);font-weight:600}
+  .stack td.name{grid-column:1/-1}
+  .stack td.del{grid-column:1/-1}
+  .stack td.del::before{content:none}
+  .bar{grid-template-columns:1fr auto}.bar .track{grid-column:1/-1;order:3}
+}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="top"><div class="wrap">
+  <a class="logo" href="#calc"><span class="mark">م</span><span>مؤهل مصر<small>حاسبة أرباح أمازون</small></span></a>
+  <nav class="nav" aria-label="أقسام الصفحة"><a href="#batch">الدفعة</a><a href="#invoice">الفاتورة</a><a href="#results">النتائج</a><a href="#fees">الرسوم</a></nav>
+</div></div>
+
+<div class="hero" id="calc"><div class="wrap">
+  <h1>كم تربح الدفعة على أمازون؟</h1>
+  <p class="sub">اكتب بنود الفاتورة وسعر البيع اللي تقترحه، والصفحة تحسب عمولة أمازون والشحن والضريبة وصافي ربحك فورا.</p>
+  <div class="kpis">
+    <div class="kpi main" id="k-net-box"><b id="k-net">0</b><span>صافي الربح المتوقع (جنيه)</span></div>
+    <div class="kpi"><b id="k-cost">0</b><span>تكلفة الفاتورة</span></div>
+    <div class="kpi"><b id="k-rev">0</b><span>الإيراد المتوقع</span></div>
+    <div class="kpi"><b id="k-fees">0</b><span>رسوم أمازون مع الضريبة</span></div>
+    <div class="kpi"><b id="k-mar">0%</b><span>هامش الربح من البيع</span></div>
+    <div class="kpi"><b id="k-roi">0%</b><span>العائد على رأس المال</span></div>
+  </div>
+  <div class="status" id="status"></div>
+</div></div>
+
+<main>
+  <section id="batch"><div class="wrap">
+    <span class="step">1</span>
+    <h2>بيانات الدفعة</h2>
+    <p class="hint">كل دفعة تنحفظ لوحدها. اختر دفعة قديمة أو افتح دفعة جديدة.</p>
+    <div class="card fields">
+      <label>الدفعة<select id="pick"></select></label>
+      <label>اسم الدفعة<input id="bname" placeholder="مثلا: دفعة الشتاء 2027"></label>
+      <label>تاريخ الفاتورة<input id="bdate" type="date"></label>
+      <label>&nbsp;<span class="btns"><button id="newb" class="ghost" type="button">دفعة جديدة</button><button id="delb" class="ghost danger" type="button">حذف الدفعة</button></span></label>
+    </div>
+    <div id="delbox" class="confirm" hidden role="alert">
+      <p id="delmsg"></p>
+      <div class="row"><button id="delyes" class="dangerfill" type="button">نعم، احذفها</button><button id="delno" class="ghost" type="button">إلغاء</button></div>
+    </div>
+  </div></section>
+
+  <section id="invoice" class="alt"><div class="wrap">
+    <span class="step">2</span>
+    <h2>بنود الفاتورة</h2>
+    <p class="hint">لكل منتج: الكمية، سعر الجملة للقطعة، وسعر البيع المقترح على أمازون. الوزن يحدد رسوم الشحن. الربح يتحسب وأنت تكتب.</p>
+    <div class="card">
+      <div class="scroll">
+        <table class="stack">
+          <thead><tr>
+            <th>المنتج</th><th>الكمية</th><th>سعر الجملة</th><th>سعر البيع المقترح</th><th>الوزن</th>
+            <th>رسوم أمازون للقطعة</th><th>ربح القطعة</th><th>الهامش</th><th>سعر التعادل</th><th>ربح البند</th><th></th>
+          </tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <div class="row">
+        <button id="add" type="button">إضافة منتج</button>
+        <button id="copy" class="ghost" type="button">نسخ الجدول لإكسل</button>
+      </div>
+      <details>
+        <summary>لصق الفاتورة من إكسل</summary>
+        <p class="hint">انسخ من إكسل أعمدة بالترتيب: اسم المنتج، الكمية، سعر الجملة، (وسعر البيع إن وجد)، ثم الصق هنا.</p>
+        <textarea id="paste" placeholder="أوفرول بولار	50	250	599"></textarea>
+        <div class="row"><button id="doPaste" type="button">إضافة البنود الملصقة</button></div>
+      </details>
+    </div>
+  </div></section>
+
+  <section id="results"><div class="wrap">
+    <span class="step">3</span>
+    <h2>الربح المتوقع لكل منتج</h2>
+    <p class="hint">مرتب من الأعلى ربحا. الأحمر يعني خسارة بالسعر الحالي.</p>
+    <div class="card"><div class="bars" id="bars"></div></div>
+  </div></section>
+
+  <section id="fees" class="alt"><div class="wrap">
+    <span class="step">4</span>
+    <h2>إعدادات الرسوم</h2>
+    <p class="hint">من صفحة رسوم البيع على أمازون مصر (قُرئت 14 ديسمبر 2026). عدّلها لو Seller Central أظهر رقم مختلف.</p>
+    <div class="card fields">
+      <label>عمولة أمازون للملابس (%)<input id="s-rate" type="number" step="0.1" inputmode="decimal"></label>
+      <label>الحد الأدنى للعمولة (جنيه)<input id="s-min" type="number" step="0.5" inputmode="decimal"></label>
+      <label>ضريبة القيمة المضافة على الرسوم (%)<input id="s-vat" type="number" step="0.1" inputmode="decimal"></label>
+      <label>تكاليف أخرى لكل قطعة (شحن للمخزن، تغليف)<input id="s-other" type="number" step="0.5" inputmode="decimal"></label>
+      <label>عرض شحن الملابس 16 جنيه للقطعة<select id="s-promo"><option value="0">لا (بعد 31 ديسمبر 2026)</option><option value="1">نعم (حتى 31 ديسمبر 2026)</option></select></label>
+      <label>هل أنتم مسجلين ضريبة قيمة مضافة؟<select id="s-vreg"><option value="0">لا</option><option value="1">نعم، اخصم 14% من سعر البيع</option></select></label>
+    </div>
+  </div></section>
+</main>
+
+<footer><div class="wrap">
+  <p>رسوم الشحن FBA لطرد عادي: سعر بيع أقل من 350 جنيه شريحة، و350 فأكثر شريحة أعلى. سعر التعادل هو أقل سعر بيع بدون خسارة.</p>
+  <p>الأرقام تقديرية، وكشف حساب أمازون الفعلي هو المرجع.</p>
+</div></footer>
+
+<script>
+{
+const TIERS = [[0.25,19.5,24.5],[0.5,20.5,25.5],[1,21,26],[1.5,22,27],[2,22.5,27.5],[3,23.5,28.5]];
+const START = ["أوفرول بولار مبطن فرو بكابشون","أوفرول فليس بكابشون","بيجامة بولار أطفال","بيجامة بيبي قطن مبطنة","بيجامة بولار مبطنة كرتون","ليجن مبطن بنات","شرابات أطفال 6 أزواج","شرابات حريمي 3 أزواج","قميص شتوي أولاد"];
+const DEF = {rate:12,min:5,vat:14,other:0,promo:0,vreg:0};
+const $ = id => document.getElementById(id);
+const f0 = new Intl.NumberFormat('en-US',{maximumFractionDigits:0});
+const f1 = new Intl.NumberFormat('en-US',{maximumFractionDigits:1});
+const money = v => isFinite(v) ? f0.format(Math.round(v)) : '—';
+const pct = v => isFinite(v) ? f1.format(v*100)+'%' : '—';
+const uid = () => 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+const today = () => { const d = new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+const newBatch = (rows) => ({id:'b'+Date.now().toString(36), name:'', date:today(), s:{...DEF}, rows: rows || [{id:uid(),name:'',qty:'',cost:'',price:'',w:0.5}]});
+let batches = [];
+let cur = null;
+let db = null, uidUser = null, saveT = null, saving = false, again = false;
+const dirty = new Set();
+let gone = [];
+try { gone = JSON.parse(localStorage.getItem('moahal-calc-deleted') || '[]'); if (!Array.isArray(gone)) gone = []; } catch(e){}
+
+function n(v){ const x = parseFloat(String(v).replace(/,/g,'')); return isFinite(x) ? x : NaN; }
+function calc(r, s){
+  const p = n(r.price), c = n(r.cost), q = n(r.qty), other = n(s.other) || 0;
+  const rate = (n(s.rate)||0)/100, vat = (n(s.vat)||0)/100, mn = n(s.min)||0;
+  const k = s.vreg == 1 ? 1/1.14 : 1;
+  const tier = TIERS.find(t => (n(r.w)||0.5) <= t[0]) || TIERS[TIERS.length-1];
+  const fba = pp => s.promo == 1 ? 16 : (pp < 350 ? tier[1] : tier[2]);
+  const out = {fees:NaN, net:NaN, mar:NaN, be:NaN, tot:NaN, rev:NaN, costT:NaN, feeT:NaN};
+  if (isFinite(p)) {
+    out.fees = (Math.max(p*rate, mn) + fba(p)) * (1+vat);
+    if (isFinite(c)) { out.net = p*k - c - other - out.fees; out.mar = out.net / p; }
+  }
+  if (isFinite(c)) {
+    const den = k - rate*(1+vat);
+    if (den > 0) { let be = (c + other + fba(350)*(1+vat)) / den; if (be < 350) be = (c + other + fba(0)*(1+vat)) / den; out.be = Math.max(be, (c+other+(mn+fba(0))*(1+vat))/k); }
+  }
+  if (isFinite(q)) {
+    if (isFinite(c)) out.costT = q*(c+other);
+    if (isFinite(p)) { out.rev = q*p; out.feeT = q*out.fees; }
+    if (isFinite(out.net)) out.tot = q*out.net;
+  }
+  return out;
+}
+
+function rowHTML(r){
+  const ws = TIERS.map(t => `<option value="${t[0]}">حتى ${t[0]} كجم</option>`).join('');
+  return `<tr data-id="${r.id}">
+    <td class="name"><input data-k="name" aria-label="اسم المنتج"></td>
+    <td><input data-k="qty" type="number" min="0" inputmode="numeric" aria-label="الكمية"></td>
+    <td><input data-k="cost" type="number" min="0" step="0.01" inputmode="decimal" aria-label="سعر الجملة"></td>
+    <td><input data-k="price" type="number" min="0" step="0.01" inputmode="decimal" aria-label="سعر البيع المقترح"></td>
+    <td><select data-k="w" aria-label="الوزن">${ws}</select></td>
+    <td class="out" data-o="fees"></td><td class="out" data-o="net"></td><td class="out" data-o="mar"></td><td class="out" data-o="be"></td><td class="out" data-o="tot"></td>
+    <td class="del"><button class="x" type="button" data-del aria-label="حذف البند">حذف</button></td></tr>`;
+}
+
+function renderRows(){
+  $('rows').innerHTML = cur.rows.map(rowHTML).join('');
+  for (const tr of $('rows').rows) {
+    const r = cur.rows.find(x => x.id === tr.dataset.id);
+    for (const el of tr.querySelectorAll('[data-k]')) el.value = r[el.dataset.k] ?? '';
+  }
+  update();
+}
+
+function update(){
+  let cost=0, rev=0, fees=0, net=0, any=false;
+  const bars = [];
+  for (const tr of $('rows').rows) {
+    const r = cur.rows.find(x => x.id === tr.dataset.id); if (!r) continue;
+    const o = calc(r, cur.s);
+    const set = (k, txt, cls) => { const td = tr.querySelector(`[data-o="${k}"]`); td.textContent = txt; td.className = 'out ' + (cls||''); };
+    set('fees', money(o.fees)); set('net', money(o.net), o.net<0?'neg':(o.net>0?'pos':''));
+    set('mar', pct(o.mar), o.mar<0?'neg':''); set('be', money(o.be)); set('tot', money(o.tot), o.tot<0?'neg':(o.tot>0?'pos':''));
+    if (isFinite(o.costT)) cost += o.costT;
+    if (isFinite(o.rev)) rev += o.rev;
+    if (isFinite(o.feeT)) fees += o.feeT;
+    if (isFinite(o.tot)) { net += o.tot; any = true; bars.push({name: r.name || 'بدون اسم', v: o.tot}); }
+  }
+  $('k-cost').textContent = money(cost); $('k-rev').textContent = money(rev); $('k-fees').textContent = money(fees);
+  $('k-net').textContent = any ? money(net) : '0'; $('k-net-box').classList.toggle('bad', net < 0);
+  $('k-mar').textContent = rev ? pct(net/rev) : '0%'; $('k-roi').textContent = cost ? pct(net/cost) : '0%';
+  const mx = Math.max(1, ...bars.map(b => Math.abs(b.v)));
+  const box = $('bars'); box.replaceChildren();
+  if (!bars.length) { const p = document.createElement('p'); p.className='hint'; p.textContent='اكتب الكمية وسعر الجملة وسعر البيع لأي منتج ويظهر ربحه هنا.'; box.append(p); }
+  bars.sort((a,b) => b.v - a.v).forEach(b => {
+    const row = document.createElement('div'); row.className = 'bar';
+    const l = document.createElement('span'); l.textContent = b.name;
+    const t = document.createElement('div'); t.className = 'track';
+    const fl = document.createElement('div'); fl.className = 'fill' + (b.v < 0 ? ' neg' : ''); fl.style.width = (Math.abs(b.v)/mx*100) + '%'; t.append(fl);
+    const v = document.createElement('b'); v.textContent = money(b.v); if (b.v<0) v.className='neg';
+    row.append(l, t, v); box.append(row);
+  });
+}
+
+function fillPicker(){
+  const sel = $('pick'); sel.replaceChildren();
+  batches.forEach(b => { const cnt = b.rows.filter(r => r.name || r.qty || r.cost || r.price).length; const o = new Option((b.name || 'دفعة بدون اسم') + ' (' + (b.date||'') + '، ' + cnt + ' بند)', b.id); sel.append(o); });
+  sel.value = cur.id;
+}
+function loadBatch(b){
+  cur = b;
+  $('bname').value = b.name || ''; $('bdate').value = b.date || '';
+  for (const k in DEF) { const el = $('s-'+k); if (el) el.value = b.s[k] ?? DEF[k]; }
+  fillPicker(); renderRows();
+}
+
+function status(t){ $('status').textContent = t; }
+function persistLocal(){ try { localStorage.setItem('moahal-calc', JSON.stringify(batches)); } catch(e){} }
+function queueSave(){
+  if (cur) dirty.add(cur.id);
+  persistLocal();
+  clearTimeout(saveT); saveT = setTimeout(save, 700);
+}
+async function save(){
+  if (!db || !uidUser) { status('محفوظ في هذا المتصفح فقط'); return; }
+  if (saving) { again = true; return; }
+  saving = true; status('جارٍ الحفظ…');
+  let ok = true;
+  for (const id of [...dirty]) {
+    dirty.delete(id);
+    const b = batches.find(x => x.id === id); if (!b) continue;
+    try { await db.doc('data/users/' + uidUser + '/' + b.id).set(JSON.parse(JSON.stringify(b))); }
+    catch(e){ ok = false; dirty.add(id); }
+  }
+  status(ok ? 'تم الحفظ' : 'تعذر الحفظ على الحساب، محفوظ في هذا المتصفح');
+  saving = false; if (again) { again = false; save(); }
+}
+
+$('rows').addEventListener('input', e => {
+  const el = e.target.closest('[data-k]'); if (!el) return;
+  const r = cur.rows.find(x => x.id === el.closest('tr').dataset.id); r[el.dataset.k] = el.dataset.k === 'name' ? el.value : el.value;
+  if (el.dataset.k === 'w') r.w = parseFloat(el.value);
+  update(); queueSave();
+});
+$('rows').addEventListener('change', e => { if (e.target.matches('select[data-k]')) { const r = cur.rows.find(x => x.id === e.target.closest('tr').dataset.id); r.w = parseFloat(e.target.value); update(); queueSave(); } });
+$('rows').addEventListener('click', e => {
+  if (!e.target.closest('[data-del]')) return;
+  const id = e.target.closest('tr').dataset.id; cur.rows = cur.rows.filter(x => x.id !== id);
+  renderRows(); queueSave();
+});
+$('add').onclick = () => { cur.rows.push({id:uid(),name:'',qty:'',cost:'',price:'',w:0.5}); renderRows(); queueSave(); const last = $('rows').lastElementChild; last && last.querySelector('input').focus(); };
+for (const k in DEF) { const el = $('s-'+k); el.addEventListener('input', () => { cur.s[k] = el.value; update(); queueSave(); }); }
+$('bname').addEventListener('input', () => { cur.name = $('bname').value; fillPicker(); queueSave(); });
+$('bdate').addEventListener('input', () => { cur.date = $('bdate').value; fillPicker(); queueSave(); });
+$('pick').addEventListener('change', () => { const b = batches.find(x => x.id === $('pick').value); if (b) loadBatch(b); });
+$('newb').onclick = () => { const b = newBatch(); batches.unshift(b); loadBatch(b); queueSave(); };
+$('delb').onclick = () => {
+  $('delmsg').textContent = 'سيتم حذف "' + (cur.name || 'دفعة بدون اسم') + '" (' + (cur.date||'') + ') بكل بنودها نهائيا. متأكد؟';
+  $('delbox').hidden = false; $('delno').focus();
+};
+$('delno').onclick = () => { $('delbox').hidden = true; $('delb').focus(); };
+$('delyes').onclick = async () => {
+  const b = cur; $('delbox').hidden = true;
+  clearTimeout(saveT); dirty.delete(b.id);
+  batches = batches.filter(x => x.id !== b.id);
+  gone = gone.concat(b.id).slice(-200);
+  try { localStorage.setItem('moahal-calc-deleted', JSON.stringify(gone)); } catch(e){}
+  if (!batches.length) batches = [newBatch()];
+  persistLocal(); loadBatch(batches[0]);
+  if (db && uidUser) {
+    try {
+      await db.doc('data/users/' + uidUser + '/' + b.id).delete();
+      await db.doc('data/users/' + uidUser + '/deleted').set({ids: gone});
+      status('حُذفت الدفعة');
+    } catch(e){ status('حُذفت من هذا المتصفح، وتعذر حذفها من الحساب. جرّب مرة ثانية'); }
+  } else status('حُذفت الدفعة');
+  if (dirty.size) queueSave();
+};
+$('doPaste').onclick = () => {
+  const lines = $('paste').value.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  const added = lines.map(l => { const c = l.split(/\t|,|؛|;/).map(x => x.trim()); return {id:uid(), name:c[0]||'', qty:c[1]||'', cost:c[2]||'', price:c[3]||'', w:0.5}; });
+  if (!added.length) return;
+  cur.rows = cur.rows.filter(r => r.name || r.qty || r.cost || r.price).concat(added);
+  $('paste').value = ''; renderRows(); queueSave(); status('أُضيف ' + added.length + ' بند');
+};
+$('copy').onclick = async () => {
+  const head = ['المنتج','الكمية','سعر الجملة','سعر البيع','رسوم أمازون للقطعة','ربح القطعة','الهامش','سعر التعادل','ربح البند'];
+  const lines = [head.join('\t')].concat(cur.rows.map(r => { const o = calc(r, cur.s); return [r.name, r.qty, r.cost, r.price, money(o.fees), money(o.net), pct(o.mar), money(o.be), money(o.tot)].join('\t'); }));
+  try { await navigator.clipboard.writeText(lines.join('\n')); status('تم النسخ، الصقه في إكسل'); } catch(e){ status('تعذر النسخ من هذا المتصفح'); }
+};
+
+/* start: local copy first, then the account */
+try { const s = JSON.parse(localStorage.getItem('moahal-calc') || 'null'); if (Array.isArray(s) && s.length) batches = s.filter(b => b && Array.isArray(b.rows) && !gone.includes(b.id)); } catch(e){}
+if (!batches.length) batches = [newBatch(START.map(nm => ({id:uid(), name:nm, qty:'', cost:'', price:'', w:0.5})))];
+loadBatch(batches[0]);
+
+(typeof claude !== 'undefined' && claude.use ? Promise.all([claude.use('db'), claude.use('user')]) : Promise.resolve([null, null])).then(async ([d, u]) => {
+  if (!d || !u) { status('الحفظ في هذا المتصفح فقط'); return; }
+  try {
+    const id = await u.id(); if (!id) { status('الحفظ في هذا المتصفح فقط'); return; }
+    db = d; uidUser = id;
+    const timer = setTimeout(() => status('الحساب بطيء، الشغل محفوظ في هذا المتصفح'), 10000);
+    const snap = await db.collection('data/users/' + id).get();
+    clearTimeout(timer);
+    const all = snap.docs.map(x => x.data());
+    const tomb = all.find(x => x && Array.isArray(x.ids));
+    if (tomb) { gone = [...new Set(gone.concat(tomb.ids))].slice(-200); try { localStorage.setItem('moahal-calc-deleted', JSON.stringify(gone)); } catch(e){} }
+    batches = batches.filter(b => !gone.includes(b.id));
+    const remote = all.filter(x => x && Array.isArray(x.rows) && !gone.includes(x.id));
+    if (remote.length) {
+      const ids = new Set(remote.map(x => x.id));
+      const localOnly = batches.filter(b => !ids.has(b.id) && b.rows.some(r => r.qty || r.cost || r.price));
+      batches = remote.map(x => JSON.parse(JSON.stringify(x))).concat(localOnly).sort((a,b) => String(b.id).localeCompare(String(a.id)));
+      loadBatch(batches[0]); persistLocal();
+      for (const b of localOnly) { try { await db.doc('data/users/' + id + '/' + b.id).set(JSON.parse(JSON.stringify(b))); } catch(e){} }
+    } else if (!batches.find(b => b.id === cur.id)) { if (!batches.length) batches = [newBatch()]; loadBatch(batches[0]); persistLocal(); }
+    status('محفوظ على حسابك تلقائيا');
+  } catch(e){ status('الحفظ في هذا المتصفح فقط'); }
+});
+}
+</script>
+</body>
+</html>
