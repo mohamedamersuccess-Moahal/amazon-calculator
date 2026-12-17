@@ -25,7 +25,8 @@ a{color:inherit}
 .nav{display:flex;gap:4px;margin-inline-start:auto;flex-wrap:wrap}
 .nav a{text-decoration:none;padding:8px 12px;border-radius:8px;font-size:15px;color:#fff}
 .nav a:hover{background:rgba(255,255,255,.1)}
-@media(max-width:700px){.nav{display:none}}
+@media(max-width:700px){.nav a:not(.pg){display:none}.top .wrap{flex-wrap:nowrap}.nav a.pg{padding:8px 10px;font-size:14px;border:1px solid rgba(255,255,255,.25)}}
+.top .nav a.on{background:rgba(255,255,255,.16)}
 /* hero */
 .hero{background:var(--g);color:#fff;padding:34px 0 40px}
 .hero h1{font:700 clamp(30px,5vw,48px)/1.1 "IBM Plex Sans Arabic",sans-serif;margin:0 0 10px}
@@ -114,7 +115,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <body>
 <div class="top"><div class="wrap">
   <a class="logo" href="./"><span class="mark">م</span><span>مؤهل مصر<small>فواتير الدفعات</small></span></a>
-  <nav class="nav" aria-label="الصفحات"><a href="./">الحاسبة</a><a href="invoices.html" class="on">الفواتير</a><a href="#all">كل الفواتير</a><a href="#reports">تقارير الدفعات</a><a href="#backup">نسخة احتياطية</a></nav>
+  <nav class="nav" aria-label="الصفحات"><a href="./" class="pg">الحاسبة</a><a href="invoices.html" class="pg on">الفواتير</a><a href="#all">كل الفواتير</a><a href="#reports">تقارير الدفعات</a><a href="#backup">نسخة احتياطية</a></nav>
 </div></div>
 
 <div class="hero"><div class="wrap">
