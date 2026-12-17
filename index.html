@@ -365,6 +365,26 @@ $('copy').onclick = async () => {
 /* start: local copy first, then the account */
 try { const s = JSON.parse(localStorage.getItem('moahal-calc') || 'null'); if (Array.isArray(s) && s.length) batches = s.filter(b => b && Array.isArray(b.rows) && !gone.includes(b.id)); } catch(e){}
 if (!batches.length) batches = [newBatch(START.map(nm => ({id:uid(), name:nm, qty:'', cost:'', price:'', w:0.5})))];
+/* import a batch from a private link (#import=...); the data stays in the link and this browser only */
+try {
+  const m = location.hash.match(/^#import=([A-Za-z0-9_-]+)$/);
+  if (m) {
+    const b64 = m[1].replace(/-/g,'+').replace(/_/g,'/');
+    const bin = atob(b64 + '==='.slice((b64.length + 3) % 4));
+    const d = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, ch => ch.charCodeAt(0))));
+    if (d && typeof d.id === 'string' && /^b[a-z0-9-]{1,40}$/.test(d.id) && Array.isArray(d.rows)) {
+      let b = batches.find(x => x.id === d.id);
+      if (!b && !gone.includes(d.id)) {
+        b = {id:d.id, name:String(d.name||'').slice(0,80), date:String(d.date||today()).slice(0,10), s:{...DEF},
+             rows:d.rows.slice(0,200).map(r => ({id:uid(), name:String(r[0]||'').slice(0,120), qty:String(r[1]??''), cost:String(r[2]??''), price:String(r[3]??''), w:n(r[4])||0.5}))};
+        batches = batches.filter(x => x.rows.some(r => r.qty || r.cost || r.price));
+        batches.unshift(b); persistLocal(); dirty.add(b.id);
+      }
+      if (b) { batches = [b].concat(batches.filter(x => x !== b)); }
+    }
+    history.replaceState(null, '', location.pathname + location.search);
+  }
+} catch(e){}
 loadBatch(batches[0]);
 
 (typeof claude !== 'undefined' && claude.use ? Promise.all([claude.use('db'), claude.use('user')]) : Promise.resolve([null, null])).then(async ([d, u]) => {
