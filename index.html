@@ -386,6 +386,13 @@ try {
   }
 } catch(e){}
 loadBatch(batches[0]);
+/* another tab (like the invoices page) changed the saved batches: reload them so nothing is overwritten */
+window.addEventListener('storage', e => {
+  if (e.key !== 'moahal-calc') return;
+  try { const s = JSON.parse(e.newValue || 'null'); if (!Array.isArray(s) || !s.length) return;
+    const id = cur && cur.id; batches = s.filter(b => b && Array.isArray(b.rows) && !gone.includes(b.id)); if (!batches.length) return;
+    loadBatch(batches.find(b => b.id === id) || batches[0]); status('اتحدثت الدفعات من صفحة تانية'); } catch(err){}
+});
 
 (typeof claude !== 'undefined' && claude.use ? Promise.all([claude.use('db'), claude.use('user')]) : Promise.resolve([null, null])).then(async ([d, u]) => {
   if (!d || !u) { status('الحفظ في هذا المتصفح فقط'); return; }
